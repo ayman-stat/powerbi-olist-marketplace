@@ -1,0 +1,213 @@
+/// All report measures, organised in display folders.
+table KPI
+
+	/// Gross merchandise value: item prices, excluding freight.
+	measure GMV = SUM('Order Lines'[Price])
+		formatString: R$ #,0
+		displayFolder: 1 Sales
+
+	/// Freight charged to customers.
+	measure Freight = SUM('Order Lines'[Freight])
+		formatString: R$ #,0
+		displayFolder: 1 Sales
+
+	/// Freight as a share of item value.
+	measure 'Freight % of GMV' = DIVIDE([Freight], [GMV])
+		formatString: 0.0%
+		displayFolder: 1 Sales
+
+	/// Orders with at least one item. Works with every dimension.
+	measure Orders = DISTINCTCOUNT('Order Lines'[OrderKey])
+		formatString: #,0
+		displayFolder: 1 Sales
+
+	/// Average order value (GMV per order).
+	measure AOV = DIVIDE([GMV], [Orders])
+		formatString: R$ #,0
+		displayFolder: 1 Sales
+
+	/// Orders at order grain (responds to payment type and order attributes).
+	measure 'Order Count' = COUNTROWS('Orders')
+		formatString: #,0
+		displayFolder: 1 Sales
+
+	measure 'Items Sold' = COUNTROWS('Order Lines')
+		formatString: #,0
+		displayFolder: 1 Sales
+
+	/// Unique buying customers.
+	measure Customers = DISTINCTCOUNT('Order Lines'[CustomerKey])
+		formatString: #,0
+		displayFolder: 1 Sales
+
+	/// GMV in the same period last year.
+	measure 'GMV PY' = CALCULATE([GMV], SAMEPERIODLASTYEAR('Date'[Date]))
+		formatString: R$ #,0
+		displayFolder: 1 Sales
+
+	/// Year-on-year GMV growth (uses the PctChange UDF).
+	measure 'GMV YoY %' = PctChange([GMV], [GMV PY])
+		formatString: +0.0%;-0.0%;0.0%
+		displayFolder: 1 Sales
+
+	measure 'Orders YoY %' = PctChange([Orders], CALCULATE([Orders], SAMEPERIODLASTYEAR('Date'[Date])))
+		formatString: +0.0%;-0.0%;0.0%
+		displayFolder: 1 Sales
+
+	measure 'AOV YoY %' = PctChange([AOV], CALCULATE([AOV], SAMEPERIODLASTYEAR('Date'[Date])))
+		formatString: +0.0%;-0.0%;0.0%
+		displayFolder: 1 Sales
+
+	measure 'Customers YoY %' = PctChange([Customers], CALCULATE([Customers], SAMEPERIODLASTYEAR('Date'[Date])))
+		formatString: +0.0%;-0.0%;0.0%
+		displayFolder: 1 Sales
+
+	measure 'Delivered Orders' = CALCULATE(COUNTROWS('Orders'), 'Orders'[IsDelivered] = 1)
+		formatString: #,0
+		displayFolder: 2 Delivery & experience
+
+	/// Delivered after the date promised at checkout.
+	measure 'Late Orders' = CALCULATE(COUNTROWS('Orders'), 'Orders'[IsLate] = 1)
+		formatString: #,0
+		displayFolder: 2 Delivery & experience
+
+	/// Share of delivered orders that arrived on or before the promised date.
+	measure 'On-time Rate' = IF([Delivered Orders] > 0, 1 - DIVIDE([Late Orders], [Delivered Orders]))
+		formatString: 0.0%
+		displayFolder: 2 Delivery & experience
+
+	measure 'Late Rate' = DIVIDE([Late Orders], [Delivered Orders])
+		formatString: 0.0%
+		displayFolder: 2 Delivery & experience
+
+	/// Purchase to delivery, in days.
+	measure 'Avg Delivery Days' = AVERAGE('Orders'[DeliveryDays])
+		formatString: 0.0
+		displayFolder: 2 Delivery & experience
+
+	/// Average review score, 1-5 stars.
+	measure 'Avg Review' = AVERAGE('Orders'[ReviewScore])
+		formatString: 0.00
+		displayFolder: 2 Delivery & experience
+
+	/// Share of reviewed orders scored 1 or 2 stars.
+	measure 'Low Review Rate' = DIVIDE(CALCULATE(COUNTROWS('Orders'), 'Orders'[ReviewScore] <= 2), CALCULATE(COUNTROWS('Orders'), NOT ISBLANK('Orders'[ReviewScore])))
+		formatString: 0.0%
+		displayFolder: 2 Delivery & experience
+
+	measure 'Avg Review On Time' = CALCULATE([Avg Review], 'Orders'[IsDelivered] = 1, 'Orders'[IsLate] = 0)
+		formatString: 0.00
+		displayFolder: 2 Delivery & experience
+
+	measure 'Avg Review Late' = CALCULATE([Avg Review], 'Orders'[IsLate] = 1)
+		formatString: 0.00
+		displayFolder: 2 Delivery & experience
+
+	/// Average review stars lost when an order arrives late.
+	measure 'Stars Lost When Late' = [Avg Review On Time] - [Avg Review Late]
+		formatString: 0.00
+		displayFolder: 2 Delivery & experience
+
+	/// On-time rate at line grain, so it responds to product and seller filters.
+	measure 'Seller On-time Rate' =
+			VAR _delivered = CALCULATE(DISTINCTCOUNT('Order Lines'[OrderKey]), 'Order Lines'[IsDelivered] = 1)
+			VAR _late = CALCULATE(DISTINCTCOUNT('Order Lines'[OrderKey]), 'Order Lines'[IsLate] = 1)
+			RETURN IF(_delivered > 0, 1 - DIVIDE(_late, _delivered))
+		formatString: 0.0%
+		displayFolder: 2 Delivery & experience
+
+	/// Order-weighted review score at line grain (responds to product and seller filters).
+	measure 'Seller Avg Review' = AVERAGEX(VALUES('Order Lines'[OrderKey]), CALCULATE(MAX('Order Lines'[ReviewScore])))
+		formatString: 0.00
+		displayFolder: 2 Delivery & experience
+
+	/// Customers placing their first order.
+	measure 'New Customers' = CALCULATE(DISTINCTCOUNT('Orders'[CustomerKey]), 'Orders'[CustomerOrderSeq] = 1)
+		formatString: #,0
+		displayFolder: 3 Customers & retention
+
+	/// Customers placing a second or later order.
+	measure 'Returning Customers' = CALCULATE(DISTINCTCOUNT('Orders'[CustomerKey]), 'Orders'[CustomerOrderSeq] > 1)
+		formatString: #,0
+		displayFolder: 3 Customers & retention
+
+	/// Share of customers with 2+ orders in the window.
+	measure 'Repeat Customer Rate' = DIVIDE(CALCULATE(DISTINCTCOUNT('Orders'[CustomerKey]), 'Customer'[CustomerType] = "Repeat"), DISTINCTCOUNT('Orders'[CustomerKey]))
+		formatString: 0.0%
+		displayFolder: 3 Customers & retention
+
+	measure 'Revenue per Customer' = DIVIDE([GMV], [Customers])
+		formatString: R$ #,0
+		displayFolder: 3 Customers & retention
+
+	/// Customers whose first order fell in the cohort month.
+	measure 'Cohort Size' = CALCULATE(DISTINCTCOUNT('Orders'[CustomerKey]), 'Orders'[MonthsSinceFirst] = 0, REMOVEFILTERS('Cohort Offset'))
+		formatString: #,0
+		displayFolder: 3 Customers & retention
+
+	/// Share of a cohort ordering again N months after its first order (N > 0).
+	measure 'Retention Rate' =
+			VAR _active = DISTINCTCOUNT('Orders'[CustomerKey])
+			RETURN IF(SELECTEDVALUE('Cohort Offset'[MonthsSinceFirst]) > 0, DIVIDE(_active, [Cohort Size]))
+		formatString: 0.0%
+		displayFolder: 3 Customers & retention
+
+	measure 'Active Sellers' = DISTINCTCOUNT('Order Lines'[SellerKey])
+		formatString: #,0
+		displayFolder: 4 Sellers & categories
+
+	measure 'GMV per Seller' = DIVIDE([GMV], [Active Sellers])
+		formatString: R$ #,0
+		displayFolder: 4 Sellers & categories
+
+	/// Share of GMV generated by the top 10% of sellers (ranked on GMV across the window).
+	measure 'Top 10% Seller Share' = DIVIDE(CALCULATE([GMV], 'Seller'[SellerDecile] = 1), CALCULATE([GMV], REMOVEFILTERS('Seller')))
+		formatString: 0.0%
+		displayFolder: 4 Sellers & categories
+
+	measure 'Category Share of GMV' = DIVIDE([GMV], CALCULATE([GMV], REMOVEFILTERS('Product')))
+		formatString: 0.0%
+		displayFolder: 4 Sellers & categories
+
+	/// Card caption, e.g. '+12.4% vs PY'.
+	measure 'GMV vs PY Label' = DeltaLabel([GMV YoY %], "vs PY")
+		displayFolder: 9 Report UI
+
+	measure 'Orders vs PY Label' = DeltaLabel([Orders YoY %], "vs PY")
+		displayFolder: 9 Report UI
+
+	measure 'AOV vs PY Label' = DeltaLabel([AOV YoY %], "vs PY")
+		displayFolder: 9 Report UI
+
+	measure 'Customers vs PY Label' = DeltaLabel([Customers YoY %], "vs PY")
+		displayFolder: 9 Report UI
+
+	measure 'On-time vs PY Label' =
+			VAR _d = [On-time Rate] - CALCULATE([On-time Rate], SAMEPERIODLASTYEAR('Date'[Date]))
+			RETURN IF(ISBLANK(CALCULATE([On-time Rate], SAMEPERIODLASTYEAR('Date'[Date]))), BLANK(), FORMAT(_d * 100, "▲ 0.0;▼ 0.0;● 0.0") & " pts vs PY")
+		displayFolder: 9 Report UI
+
+	measure 'Review vs PY Label' =
+			VAR _py = CALCULATE([Avg Review], SAMEPERIODLASTYEAR('Date'[Date]))
+			RETURN IF(ISBLANK(_py), BLANK(), FORMAT([Avg Review] - _py, "▲ 0.00;▼ 0.00;● 0.00") & " stars vs PY")
+		displayFolder: 9 Report UI
+
+	/// Share of total GMV for the sellers in context.
+	measure 'Seller Share of GMV' = DIVIDE([GMV], CALCULATE([GMV], REMOVEFILTERS('Seller')))
+		formatString: 0.0%
+		displayFolder: 4 Sellers & categories
+
+	measure 'Report Period' = FORMAT(MIN('Date'[Date]), "mmm yyyy") & " - " & FORMAT(MAX('Date'[Date]), "mmm yyyy")
+		displayFolder: 9 Report UI
+
+	column Value
+		dataType: string
+		isHidden
+		summarizeBy: none
+		sourceColumn: [Value]
+
+	partition KPI = calculated
+		mode: import
+		source =
+				{BLANK()}
+

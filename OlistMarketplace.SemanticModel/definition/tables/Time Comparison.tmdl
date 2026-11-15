@@ -1,0 +1,27 @@
+table 'Time Comparison'
+
+	/// Time intelligence applied to any measure: current period, prior year, change and running views.
+	calculationGroup
+		precedence: 10
+
+		calculationItem Current = SELECTEDMEASURE()
+
+		calculationItem PY = CALCULATE(SELECTEDMEASURE(), SAMEPERIODLASTYEAR('Date'[Date]))
+
+		calculationItem YoY =
+				VAR _cur = SELECTEDMEASURE()
+				VAR _py = CALCULATE(SELECTEDMEASURE(), SAMEPERIODLASTYEAR('Date'[Date]))
+				RETURN IF(NOT ISBLANK(_cur) && NOT ISBLANK(_py), _cur - _py)
+
+		calculationItem 'YoY %' = PctChange(SELECTEDMEASURE(), CALCULATE(SELECTEDMEASURE(), SAMEPERIODLASTYEAR('Date'[Date])))
+
+			formatStringDefinition = "+0.0%;-0.0%;0.0%"
+
+		calculationItem YTD = TOTALYTD(SELECTEDMEASURE(), 'Date'[Date])
+
+		calculationItem 'Rolling 3M' = CALCULATE(SELECTEDMEASURE(), DATESINPERIOD('Date'[Date], MAX('Date'[Date]), -3, MONTH))
+
+	column 'Time Comparison'
+		dataType: string
+
+	partition 'Partition_Time Comparison' = calculationGroup

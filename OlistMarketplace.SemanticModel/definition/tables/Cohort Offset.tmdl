@@ -1,0 +1,27 @@
+/// 0-19 months after first purchase, for the retention matrix.
+table 'Cohort Offset'
+
+	column MonthsSinceFirst
+		dataType: int64
+		isHidden
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: MonthsSinceFirst
+
+	/// Months since the customer's first order
+	column 'Month Label'
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Month Label
+		sortByColumn: MonthsSinceFirst
+
+	partition 'Cohort Offset' = m
+		mode: import
+		source =
+				let
+				    Source = fnLoadCsv("dim_cohort_offset.csv"),
+				    Typed = Table.TransformColumnTypes(Source, {{"MonthsSinceFirst", Int64.Type}, {"Month Label", type text}}, "en-US")
+				in
+				    Typed
+
+	annotation PBI_ResultType = Table

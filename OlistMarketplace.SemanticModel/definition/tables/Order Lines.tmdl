@@ -1,0 +1,103 @@
+/// Fact: one row per order item. Order-level review and delivery status are copied onto the line grain for product/seller analysis.
+table 'Order Lines'
+
+	column OrderKey
+		dataType: int64
+		isHidden
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: OrderKey
+
+	column LineNumber
+		dataType: int64
+		isHidden
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: LineNumber
+
+	column CustomerKey
+		dataType: int64
+		isHidden
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: CustomerKey
+
+	column ProductKey
+		dataType: int64
+		isHidden
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: ProductKey
+
+	column SellerKey
+		dataType: int64
+		isHidden
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: SellerKey
+
+	column PurchaseDate
+		dataType: dateTime
+		isHidden
+		formatString: dd mmm yyyy
+		summarizeBy: none
+		sourceColumn: PurchaseDate
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column Price
+		dataType: double
+		isHidden
+		summarizeBy: none
+		sourceColumn: Price
+
+	column Freight
+		dataType: double
+		isHidden
+		summarizeBy: none
+		sourceColumn: Freight
+
+	column ReviewScore
+		dataType: double
+		isHidden
+		formatString: 0.0
+		summarizeBy: none
+		sourceColumn: ReviewScore
+
+	column IsLate
+		dataType: int64
+		isHidden
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: IsLate
+
+	column IsDelivered
+		dataType: int64
+		isHidden
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: IsDelivered
+
+	column DeliveryDays
+		dataType: double
+		isHidden
+		formatString: 0.0
+		summarizeBy: none
+		sourceColumn: DeliveryDays
+
+	column DeliveryStatus
+		dataType: string
+		isHidden
+		summarizeBy: none
+		sourceColumn: DeliveryStatus
+
+	partition 'Order Lines' = m
+		mode: import
+		source =
+				let
+				    Source = fnLoadCsv("fact_order_line.csv"),
+				    Typed = Table.TransformColumnTypes(Source, {{"OrderKey", Int64.Type}, {"LineNumber", Int64.Type}, {"CustomerKey", Int64.Type}, {"ProductKey", Int64.Type}, {"SellerKey", Int64.Type}, {"PurchaseDate", type date}, {"Price", type number}, {"Freight", type number}, {"ReviewScore", type number}, {"IsLate", Int64.Type}, {"IsDelivered", Int64.Type}, {"DeliveryDays", type number}, {"DeliveryStatus", type text}}, "en-US")
+				in
+				    Typed
+
+	annotation PBI_ResultType = Table

@@ -1,0 +1,69 @@
+/// Marketplace sellers.
+table Seller
+
+	column SellerKey
+		dataType: int64
+		isKey
+		isHidden
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: SellerKey
+
+	column City
+		dataType: string
+		summarizeBy: none
+		sourceColumn: City
+
+	column State
+		dataType: string
+		summarizeBy: none
+		sourceColumn: State
+
+	column StateName
+		dataType: string
+		summarizeBy: none
+		sourceColumn: StateName
+
+	column Region
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Region
+
+	column Latitude
+		dataType: double
+		isHidden
+		dataCategory: Latitude
+		summarizeBy: none
+		sourceColumn: Latitude
+
+	column Longitude
+		dataType: double
+		isHidden
+		dataCategory: Longitude
+		summarizeBy: none
+		sourceColumn: Longitude
+
+	column SellerDecile
+		dataType: int64
+		isHidden
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: SellerDecile
+
+	/// GMV decile across the window; Top 10% = highest-selling sellers
+	column SellerDecileLabel
+		dataType: string
+		summarizeBy: none
+		sourceColumn: SellerDecileLabel
+		sortByColumn: SellerDecile
+
+	partition Seller = m
+		mode: import
+		source =
+				let
+				    Source = fnLoadCsv("dim_seller.csv"),
+				    Typed = Table.TransformColumnTypes(Source, {{"SellerKey", Int64.Type}, {"City", type text}, {"State", type text}, {"StateName", type text}, {"Region", type text}, {"Latitude", type number}, {"Longitude", type number}, {"SellerDecile", Int64.Type}, {"SellerDecileLabel", type text}}, "en-US")
+				in
+				    Typed
+
+	annotation PBI_ResultType = Table

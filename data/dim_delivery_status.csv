@@ -1,0 +1,7 @@
+DeliveryStatus,DeliveryStatusOrder
+Early 7+ days,1
+On time,2
+Late 1-3 days,3
+Late 4-7 days,4
+Late 8+ days,5
+Not delivered,6

@@ -1,0 +1,110 @@
+/// One row per unique customer (customer_unique_id).
+table Customer
+
+	column CustomerKey
+		dataType: int64
+		isKey
+		isHidden
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: CustomerKey
+
+	column City
+		dataType: string
+		summarizeBy: none
+		sourceColumn: City
+
+	column State
+		dataType: string
+		summarizeBy: none
+		sourceColumn: State
+
+	/// Brazilian state (full name)
+	column StateName
+		dataType: string
+		summarizeBy: none
+		sourceColumn: StateName
+
+	/// Brazilian macro-region
+	column Region
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Region
+
+	column Latitude
+		dataType: double
+		isHidden
+		dataCategory: Latitude
+		summarizeBy: none
+		sourceColumn: Latitude
+
+	column Longitude
+		dataType: double
+		isHidden
+		dataCategory: Longitude
+		summarizeBy: none
+		sourceColumn: Longitude
+
+	column FirstOrderDate
+		dataType: dateTime
+		formatString: dd mmm yyyy
+		summarizeBy: none
+		sourceColumn: FirstOrderDate
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column CohortMonth
+		dataType: dateTime
+		isHidden
+		formatString: mmm yyyy
+		summarizeBy: none
+		sourceColumn: CohortMonth
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column LifetimeOrders
+		dataType: int64
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: LifetimeOrders
+
+	/// Repeat = 2+ orders in the window
+	column CustomerType
+		dataType: string
+		summarizeBy: none
+		sourceColumn: CustomerType
+
+	/// Month of the customer's first order
+	column Cohort
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Cohort
+		sortByColumn: 'Cohort Sort'
+
+	column 'Cohort Sort'
+		dataType: int64
+		isHidden
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: Cohort Sort
+
+	/// StateName + country, for map geocoding
+	column 'State Location'
+		dataType: string
+		dataCategory: Place
+		summarizeBy: none
+		sourceColumn: State Location
+
+	partition Customer = m
+		mode: import
+		source =
+				let
+				    Source = fnLoadCsv("dim_customer.csv"),
+				    Typed = Table.TransformColumnTypes(Source, {{"CustomerKey", Int64.Type}, {"City", type text}, {"State", type text}, {"StateName", type text}, {"Region", type text}, {"Latitude", type number}, {"Longitude", type number}, {"FirstOrderDate", type date}, {"CohortMonth", type date}, {"LifetimeOrders", Int64.Type}, {"CustomerType", type text}}, "en-US"),
+				    Cohort = Table.AddColumn(Typed, "Cohort", each Date.ToText([CohortMonth], "MMM yyyy", "en-US"), type text),
+				    CohortSort = Table.AddColumn(Cohort, "Cohort Sort", each Date.Year([CohortMonth]) * 100 + Date.Month([CohortMonth]), Int64.Type),
+				    Result = Table.AddColumn(CohortSort, "State Location", each [StateName] & ", Brazil", type text)
+				in
+				    Result
+
+	annotation PBI_ResultType = Table

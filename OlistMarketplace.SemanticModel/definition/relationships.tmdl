@@ -1,0 +1,36 @@
+relationship 9fd42a4b-4c06-5e76-93ec-bff23fcce7e7
+	fromColumn: 'Order Lines'.PurchaseDate
+	toColumn: Date.Date
+
+relationship 3638d6fc-d7a3-5c20-b89a-78b04e2c9691
+	fromColumn: 'Order Lines'.CustomerKey
+	toColumn: Customer.CustomerKey
+
+relationship afd6d6f5-dabe-5543-a26c-04a852ecbdb9
+	fromColumn: 'Order Lines'.ProductKey
+	toColumn: Product.ProductKey
+
+relationship de85713b-3f94-5f22-94e3-2cb4a5d72ae1
+	fromColumn: 'Order Lines'.SellerKey
+	toColumn: Seller.SellerKey
+
+relationship 7eaa1eb1-23c8-5521-b964-2871551635e8
+	fromColumn: 'Order Lines'.DeliveryStatus
+	toColumn: 'Delivery Status'.DeliveryStatus
+
+relationship 56e56137-3632-5d00-80b2-8c670a44a3e4
+	fromColumn: Orders.PurchaseDate
+	toColumn: Date.Date
+
+relationship 138c3939-194e-5381-bc35-2c39583dcf16
+	fromColumn: Orders.CustomerKey
+	toColumn: Customer.CustomerKey
+
+relationship 5524a380-9a27-5c95-aaed-78302e303aba
+	fromColumn: Orders.DeliveryStatus
+	toColumn: 'Delivery Status'.DeliveryStatus
+
+relationship 908b0ddf-3b67-5401-928d-eca784dafda7
+	fromColumn: Orders.MonthsSinceFirst
+	toColumn: 'Cohort Offset'.MonthsSinceFirst
+

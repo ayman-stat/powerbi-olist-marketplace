@@ -1,0 +1,156 @@
+/// Fact: one row per order (order-level delivery, payment and review).
+table Orders
+
+	column OrderKey
+		dataType: int64
+		isHidden
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: OrderKey
+
+	column CustomerKey
+		dataType: int64
+		isHidden
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: CustomerKey
+
+	column PurchaseDate
+		dataType: dateTime
+		isHidden
+		formatString: dd mmm yyyy
+		summarizeBy: none
+		sourceColumn: PurchaseDate
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column DeliveredDate
+		dataType: dateTime
+		isHidden
+		formatString: dd mmm yyyy
+		summarizeBy: none
+		sourceColumn: DeliveredDate
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column EstimatedDate
+		dataType: dateTime
+		isHidden
+		formatString: dd mmm yyyy
+		summarizeBy: none
+		sourceColumn: EstimatedDate
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column PurchaseHour
+		dataType: int64
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: PurchaseHour
+
+	column Status
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Status
+
+	column Items
+		dataType: int64
+		isHidden
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: Items
+
+	column ItemsValue
+		dataType: double
+		isHidden
+		summarizeBy: none
+		sourceColumn: ItemsValue
+
+	column FreightValue
+		dataType: double
+		isHidden
+		summarizeBy: none
+		sourceColumn: FreightValue
+
+	column PaymentValue
+		dataType: double
+		isHidden
+		summarizeBy: none
+		sourceColumn: PaymentValue
+
+	column PaymentType
+		dataType: string
+		summarizeBy: none
+		sourceColumn: PaymentType
+
+	column Installments
+		dataType: int64
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: Installments
+
+	column ReviewScore
+		dataType: double
+		isHidden
+		formatString: 0.0
+		summarizeBy: none
+		sourceColumn: ReviewScore
+
+	column DeliveryDays
+		dataType: double
+		isHidden
+		formatString: 0.0
+		summarizeBy: none
+		sourceColumn: DeliveryDays
+
+	column DelayDays
+		dataType: int64
+		isHidden
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: DelayDays
+
+	column DeliveryStatus
+		dataType: string
+		isHidden
+		summarizeBy: none
+		sourceColumn: DeliveryStatus
+
+	column IsLate
+		dataType: int64
+		isHidden
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: IsLate
+
+	column IsDelivered
+		dataType: int64
+		isHidden
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: IsDelivered
+
+	column CustomerOrderSeq
+		dataType: int64
+		isHidden
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: CustomerOrderSeq
+
+	column MonthsSinceFirst
+		dataType: int64
+		isHidden
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: MonthsSinceFirst
+
+	partition Orders = m
+		mode: import
+		source =
+				let
+				    Source = fnLoadCsv("fact_order.csv"),
+				    Typed = Table.TransformColumnTypes(Source, {{"OrderKey", Int64.Type}, {"CustomerKey", Int64.Type}, {"PurchaseDate", type date}, {"DeliveredDate", type date}, {"EstimatedDate", type date}, {"PurchaseHour", Int64.Type}, {"Status", type text}, {"Items", Int64.Type}, {"ItemsValue", type number}, {"FreightValue", type number}, {"PaymentValue", type number}, {"PaymentType", type text}, {"Installments", Int64.Type}, {"ReviewScore", type number}, {"DeliveryDays", type number}, {"DelayDays", Int64.Type}, {"DeliveryStatus", type text}, {"IsLate", Int64.Type}, {"IsDelivered", Int64.Type}, {"CustomerOrderSeq", Int64.Type}, {"MonthsSinceFirst", Int64.Type}}, "en-US")
+				in
+				    Typed
+
+	annotation PBI_ResultType = Table

@@ -1,0 +1,10 @@
+/// Relative change between two values; blank when the base is blank or zero.
+function PctChange =
+		(newValue : NUMERIC, baseValue : NUMERIC) =>
+		IF(NOT ISBLANK(baseValue) && baseValue <> 0, DIVIDE(newValue - baseValue, baseValue))
+
+/// Formats a relative change as a signed caption with an arrow, e.g. '▲ 12.4% vs PY'.
+function DeltaLabel =
+		(pct : NUMERIC, suffix : STRING) =>
+		IF(ISBLANK(pct), BLANK(), FORMAT(pct, "▲ 0.0%;▼ 0.0%;● 0.0%") & " " & suffix)
+

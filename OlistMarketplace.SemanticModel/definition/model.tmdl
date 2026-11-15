@@ -1,0 +1,24 @@
+/// Olist Marketplace Performance: star schema over ~100k real Brazilian marketplace orders (Jan 2017 - Aug 2018).
+model Model
+	culture: en-US
+	defaultPowerBIDataSourceVersion: powerBI_V3
+	discourageImplicitMeasures
+	sourceQueryCulture: en-US
+	dataAccessOptions
+		legacyRedirects
+		returnErrorValuesAsNull
+
+annotation __PBI_TimeIntelligenceEnabled = 0
+
+annotation PBI_ProTooling = ["DevMode"]
+
+ref table Date
+ref table Customer
+ref table Product
+ref table Seller
+ref table 'Delivery Status'
+ref table 'Cohort Offset'
+ref table Orders
+ref table 'Order Lines'
+ref table KPI
+ref table 'Time Comparison'
