@@ -1,5 +1,7 @@
 # Olist Marketplace Performance
 
+[![ci](https://github.com/ayman-stat/powerbi-olist-marketplace/actions/workflows/ci.yml/badge.svg)](https://github.com/ayman-stat/powerbi-olist-marketplace/actions/workflows/ci.yml)
+
 A five-page executive report on 100K real orders from Brazil's largest department-store marketplace: growth, delivery, retention and seller concentration.
 
 **Domain:** E-commerce / marketplace  ·  **Built with:** Power BI Desktop (PBIP, PBIR, TMDL), DAX, Python  ·  **Author:** [Mohamed Ayman](https://mohamedaymanstat.vercel.app)
