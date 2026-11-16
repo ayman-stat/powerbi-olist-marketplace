@@ -30,6 +30,14 @@ A five-page executive report on 100K real orders from Brazil's largest departmen
 - DAX user-defined functions `PctChange` and `DeltaLabel` for consistent ▲/▼ captions.
 - Cohort retention matrix, Azure map, gradient-shaded bars and conditional formatting.
 
+## Data science
+
+A late-delivery risk score at checkout, and a policy to act on it ([ds/README](ds/README.md), [model card](ds/model_card.md)):
+
+- [01 · EDA](ds/notebooks/01_eda.ipynb): reproduces the two-star cost of a late order and shows customers grade against the promise. The late rate swings from 1% to 19% a month. Includes a leakage audit.
+- [02 · Late-delivery model](ds/notebooks/02_late_delivery_model.ipynb): out-of-time validation. The pre-registered model failed when Olist changed its promise rules in mid-2018; the notebook diagnoses why. A drift-robust scorer reaches test AUC 0.76 and catches 32% of late orders in the riskiest 10%.
+- [03 · Decision and impact](ds/notebooks/03_decision_and_impact.ipynb): moving promise days from the safest orders to the riskiest cuts late orders by 11% with no change in the average promise. Includes an A/B test design and a monitoring plan.
+
 ## Design
 
 - Identity: **Consulting**: navy top bar with page navigator, teal highlight, one KPI band with dividers and delta captions.

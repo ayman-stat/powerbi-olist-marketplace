@@ -1,0 +1,220 @@
+{
+  "01_eda": {
+    "orders_in_window": 99092,
+    "delivered_orders": 96203,
+    "late_rate": 0.067888,
+    "review_on_time": 4.291361,
+    "review_late": 2.27195,
+    "repeat_180d_on_time": 0.018028,
+    "repeat_180d_late": 0.012272,
+    "late_rate_by_period": {
+      "test": 0.036123,
+      "train": 0.079778,
+      "valid": 0.055289
+    },
+    "monthly_late_rate_min": 0.011647,
+    "monthly_late_rate_max": 0.189633,
+    "promised_days_median_first_month": 38.982905,
+    "promised_days_median_last_month": 13.439317,
+    "leakage_flagged": [
+      "review"
+    ]
+  },
+  "02_model": {
+    "pre_registered_choice": "Logistic regression",
+    "best_params": {
+      "subsample_freq": 1,
+      "random_state": 42,
+      "verbose": -1,
+      "n_jobs": 4,
+      "n_estimators": 200,
+      "learning_rate": 0.029684,
+      "num_leaves": 8,
+      "min_child_samples": 52,
+      "subsample": 0.755471,
+      "colsample_bytree": 0.635675,
+      "reg_lambda": 3.667962
+    },
+    "rows": {
+      "train": 64053,
+      "valid": 13547,
+      "test": 18603
+    },
+    "late_rate": {
+      "train": 0.079778,
+      "valid": 0.055289,
+      "test": 0.036123
+    },
+    "random_split_auc": 0.802504,
+    "oot_valid_auc_default_lgbm": 0.758204,
+    "valid": {
+      "Rule: short promise": {
+        "auc": 0.5549,
+        "auc_ci": "0.535 - 0.573",
+        "pr_auc": 0.0621
+      },
+      "Rule: slack": {
+        "auc": 0.7082,
+        "auc_ci": "0.685 - 0.724",
+        "pr_auc": 0.1289
+      },
+      "Logistic regression": {
+        "auc": 0.7474,
+        "auc_ci": "0.730 - 0.766",
+        "pr_auc": 0.1433
+      },
+      "LightGBM (default)": {
+        "auc": 0.7582,
+        "auc_ci": "0.742 - 0.776",
+        "pr_auc": 0.1645
+      },
+      "LightGBM (tuned)": {
+        "auc": 0.7441,
+        "auc_ci": "0.725 - 0.764",
+        "pr_auc": 0.1519
+      }
+    },
+    "test": {
+      "Rule: short promise": {
+        "auc": 0.7446,
+        "auc_ci": "0.724 - 0.765",
+        "pr_auc": 0.1298
+      },
+      "Rule: slack": {
+        "auc": 0.7816,
+        "auc_ci": "0.764 - 0.797",
+        "pr_auc": 0.131
+      },
+      "Logistic regression": {
+        "auc": 0.5996,
+        "auc_ci": "0.580 - 0.620",
+        "pr_auc": 0.0651
+      },
+      "LightGBM (default)": {
+        "auc": 0.6396,
+        "auc_ci": "0.618 - 0.659",
+        "pr_auc": 0.0578
+      },
+      "LightGBM (tuned)": {
+        "auc": 0.5302,
+        "auc_ci": "0.506 - 0.555",
+        "pr_auc": 0.0448
+      }
+    },
+    "test_final": {
+      "Blend (rule + mechanism)": {
+        "auc": 0.7598,
+        "auc_ci": "0.743 - 0.775",
+        "pr_auc": 0.1003
+      },
+      "Mechanism model": {
+        "auc": 0.6687,
+        "auc_ci": "0.652 - 0.684",
+        "pr_auc": 0.07
+      },
+      "Rule: slack": {
+        "auc": 0.7816,
+        "auc_ci": "0.764 - 0.797",
+        "pr_auc": 0.131
+      },
+      "Logistic regression (pre-registered)": {
+        "auc": 0.5996,
+        "auc_ci": "0.580 - 0.620",
+        "pr_auc": 0.0651
+      }
+    },
+    "valid_lgbm_vs_logistic": {
+      "delta_auc": -0.003354,
+      "ci_low": -0.013361,
+      "ci_high": 0.007147,
+      "p_value_one_sided": 0.744
+    },
+    "test_slack_rule_vs_chosen": {
+      "delta_auc": 0.181957,
+      "ci_low": 0.154733,
+      "ci_high": 0.206128,
+      "p_value_one_sided": 0.0
+    },
+    "rolling_auc_summary": {
+      "Slack rule": {
+        "mean, 14 months": 0.645236,
+        "mean, Jul 2017 - May 2018": 0.623578,
+        "mean, Jun - Aug 2018": 0.724649,
+        "worst month": 0.540281
+      },
+      "Full logistic": {
+        "mean, 14 months": 0.67408,
+        "mean, Jul 2017 - May 2018": 0.680738,
+        "mean, Jun - Aug 2018": 0.649669,
+        "worst month": 0.556283
+      },
+      "Mechanism model": {
+        "mean, 14 months": 0.686048,
+        "mean, Jul 2017 - May 2018": 0.688579,
+        "mean, Jun - Aug 2018": 0.676768,
+        "worst month": 0.587219
+      },
+      "Blend (rule + mechanism)": {
+        "mean, 14 months": 0.688339,
+        "mean, Jul 2017 - May 2018": 0.677263,
+        "mean, Jun - Aug 2018": 0.728949,
+        "worst month": 0.583531
+      }
+    },
+    "calibration_test": {
+      "Mechanism model (raw)": {
+        "mean predicted": 0.116945,
+        "observed": 0.036123,
+        "Brier": 0.047947
+      },
+      "Blend, Platt on validation": {
+        "mean predicted": 0.05507,
+        "observed": 0.036123,
+        "Brier": 0.034139
+      },
+      "Logistic regression (raw)": {
+        "mean predicted": 0.103269,
+        "observed": 0.036123,
+        "Brier": 0.04893
+      }
+    },
+    "platt_blend": {
+      "coef": 4.083145,
+      "intercept": -5.312938
+    },
+    "psi_promised_days": 0.449589,
+    "psi_slack": 0.315538,
+    "score_psi_mech": 0.246169,
+    "top10pct_recall_test": 0.31994,
+    "top10pct_precision_test": 0.115591,
+    "runtime_seconds": 149.354241
+  },
+  "03_policy": {
+    "test_orders": 18603,
+    "test_late_orders": 672,
+    "recommended": {
+      "share": 0.1,
+      "k": 3
+    },
+    "recommended_late_avoided_share": 0.122024,
+    "recommended_avg_extension_days": 0.299952,
+    "recommended_vs_random": 2.658023,
+    "recommended_stars_per_1000": 16.299986,
+    "blanket_3d_late_avoided_share": 0.443452,
+    "realloc": {
+      "net promise-days added": -1.0,
+      "late orders before": 672.0,
+      "late orders after": 598.0,
+      "late orders avoided (risky 10%)": 82.0,
+      "new late orders created (safe 30%)": 8.0,
+      "stars gained per 1,000 orders": 16.653177
+    },
+    "repeat_gap": 0.005756,
+    "breakeven_c_repeat_only": 8.5e-05,
+    "ab_n_per_arm": {
+      "late_rate": 675.793737,
+      "review_score": 891.124022,
+      "conversion": 198069.372955
+    }
+  }
+}
