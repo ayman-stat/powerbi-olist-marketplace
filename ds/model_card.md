@@ -1,5 +1,19 @@
 # Model card: late-delivery risk at checkout
 
+[Project overview](../README.md) · [Research and reproduction](README.md) · [Architecture](../docs/architecture.md) · [Recorded metrics](reports/metrics.json)
+
+## Model status and approval boundary
+
+**Status:** independent historical public-data analysis; not approved or deployed for live decisions. Report benchmarks are retained for reproducibility. Challenger recommendations are candidates for prospective validation, not release approvals.
+
+**Evidence boundary:** The blend was designed after inspection of the test months; its AUC and policy results are exploratory. Changing a promise date is not necessarily improving physical delivery speed.
+
+**Release acceptance:** Require a new prospective holdout and experiment; track absolute delivery duration, promised-date misses, conversion and customer experience together. Compare the slack-rule baseline with the blend before promotion.
+
+**Operational ownership:** a real deployment would require named business, data and model-risk owners, documented approval, monitoring and rollback. Thresholds below are proposed operating rules, not evidence that monitoring is running.
+
+---
+
 | | |
 |---|---|
 | **Scorer** | Blend: the average of two percentile ranks, (1) the slack rule (less slack = riskier) and (2) a regularised logistic "mechanism" model. Platt-mapped to a probability when a level is needed |
@@ -31,8 +45,7 @@
   changed (median promise 27 → 13 days, June to August 2018), and the model relied on raw promised days (permutation drop
   0.21 AUC).
 * **Monthly check.** Each month from July 2017 was then scored with models trained on orders at least two months older.
-  The blend was **designed after the test result**, so its test numbers are optimistic. The 11 earlier months are the
-  fairer comparison, and a randomised test is the real confirmation.
+  The blend was **designed after the test result**, so its test numbers are optimistic. The earlier months provide additional retrospective checks, not an untouched validation set if used during development. A prospective evaluation is required.
 
 ## Performance
 
@@ -96,6 +109,6 @@ Ranking is consistent across regions. Over-prediction is largest where late rate
 | AUC on matured labels | Weekly | Below 0.65 for two weeks |
 | Mean predicted vs observed late rate | Weekly | Ratio outside 0.7-1.4 → re-anchor the intercept |
 | PSI of score, slack, promised days, distance | Weekly | Any above 0.25 |
-| Late rate in the padded group vs the rest | Weekly | Padded group above the rest → buffer too small |
+| Late rate in the padded group vs the rest | Weekly | Compare against randomized control, conditional on assignment; raw padded vs unpadded rates are confounded by targeting. |
 | Promise-algorithm releases | On release | Always: recalibrate and re-check the slack rule |
 | Retraining | Monthly, rolling 12-15 months, one-month label gap | Or after any trigger |
