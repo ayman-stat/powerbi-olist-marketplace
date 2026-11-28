@@ -1,6 +1,6 @@
 # Data science: late-delivery risk at checkout, and what to do about it
 
-The report shows that a late order costs two review stars. This folder asks what the marketplace can do about it
+The report shows that late delivery is associated with two fewer review stars. This folder asks what the marketplace can do about it
 **before** the order is late:
 * score every order at checkout for the risk of arriving after the promised date;
 * act on the riskiest ones, by padding the promise or warning the customer;
@@ -8,6 +8,10 @@ The report shows that a late order costs two review stars. This folder asks what
 
 Data: Olist Brazilian E-Commerce Public Dataset (CC BY-NC-SA 4.0), loaded with the ETL's own `load()`. The modelling
 population is the 96,203 delivered orders purchased Jan 2017 - Aug 2018 (the report's analysis window).
+
+[Project overview](../README.md) · [Model card](model_card.md) · [Architecture](../docs/architecture.md) · [Metrics](reports/metrics.json)
+
+> Research and report benchmarks are distinct from a production deployment. Model recommendations require prospective validation before operational adoption.
 
 ## Lifecycle
 
@@ -33,9 +37,9 @@ test Jun-Aug 2018, scored once.
 
 **What happened, and why it matters.**
 * **The failure.** The validation winner fell apart in the test months (AUC 0.75 in June to 0.54 in August).
-* **The cause.** The marketplace changed its promise rules: the median promise fell from 27 to 13 days in two months.
+* **Observed mechanism.** The marketplace's observed promise lengths changed: the median promise fell from 27 to 13 days in two months.
   The model had learned what a promise length meant under the old rules.
-* **The fix.** Slack, the promise measured against how long the same route currently takes, kept its meaning in every
+* **Exploratory response.** Slack, the promise measured against how long the same route currently takes, kept its meaning in every
   period.
 * **The evidence across 14 months.** Scoring each month out of time from July 2017:
 
@@ -47,7 +51,7 @@ test Jun-Aug 2018, scored once.
 
 **Policies (test months, 18,603 orders, 672 late).**
 
-| Policy | Late orders avoided | Average promise added | Review stars per 1,000 orders |
+| Policy | Simulated promise misses avoided | Average promise added | Review stars per 1,000 orders |
 |---|---|---|---|
 | +3 days for the riskiest 10% (blend) | 12% | 0.30 days | +16 |
 | ... same, random 10% of orders | 5% | 0.30 days | |
@@ -55,7 +59,7 @@ test Jun-Aug 2018, scored once.
 | **Budget-neutral: +3 days riskiest 10%, −1 day safest 30%** | **11% net** | **0** | **+17** |
 | Warn the riskiest 10% (if a warning recovers 25-50% of the gap) | 0 | 0 | +5 to +10 |
 
-**Recommendation.** Run the budget-neutral reallocation as a customer-level randomised test for three months:
+**Recommendation.** The revised blend was designed after inspecting the test period, so its test AUC is exploratory, not independent confirmation. Run the budget-neutral reallocation as a customer-level randomised test for three months:
 * **Primary metric:** late rate. About 680 flagged orders per arm, or 2.2 months.
 * **Secondary:** reviews. About 890 per arm, or 2.9 months.
 * **Guardrail:** checkout conversion, which needs session logging.
@@ -71,6 +75,8 @@ only the test can measure.
 ![Cost of a late order](figures/01-cost-of-late.png)
 
 ## Reproduce
+
+Install the CI dependencies first with `python -m pip install -r requirements-ci.txt` (includes Ruff, pytest, LightGBM and Optuna). The notebook-specific dependencies and commands follow. Record the exact environment and raw-data version when reproducing results.
 
 From the repo root. The notebooks read `olist.zip` from `$OLIST_RAW`, `.raw/`, `etl/.raw/` or `../_raw/`; if none is
 found, the ETL's `load()` downloads it.
