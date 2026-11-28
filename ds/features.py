@@ -255,7 +255,8 @@ def category_levels(train: pd.DataFrame) -> dict:
 def model_frame(df: pd.DataFrame, levels: dict) -> pd.DataFrame:
     X = df[FEATURES].copy()
     for c in CAT_FEATURES:
-        X[c] = pd.Categorical(X[c].astype(object).where(X[c].notna()), categories=levels[c])
+        values = X[c].astype(object)
+        X[c] = pd.Categorical(values.where(values.isin(levels[c])), categories=levels[c])
     return X
 
 
