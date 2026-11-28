@@ -1,12 +1,22 @@
-# E-commerce Marketplace Intelligence | Delivery Risk & Seller Analytics
+# E-commerce Marketplace Intelligence
 
-[![ci](https://github.com/ayman-stat/powerbi-olist-marketplace/actions/workflows/ci.yml/badge.svg)](https://github.com/ayman-stat/powerbi-olist-marketplace/actions/workflows/ci.yml)
+**Delivery risk, model drift and promise-date policies** · E-commerce / Marketplace
 
-A five-page executive report on 100K real orders from Brazil's largest department-store marketplace: growth, delivery, retention and seller concentration.
+[![ci](https://github.com/ayman-stat/powerbi-olist-marketplace/actions/workflows/ci.yml/badge.svg)](https://github.com/ayman-stat/powerbi-olist-marketplace/actions/workflows/ci.yml) · [Research notebooks](ds/README.md) · [Model card](ds/model_card.md) · [Architecture](docs/architecture.md) · [Portfolio](https://github.com/ayman-stat)
 
-**Domain:** E-commerce / marketplace  ·  **Built with:** Power BI Desktop (PBIP, PBIR, TMDL), DAX, Python  ·  **Author:** [Mohamed Ayman](https://mohamedaymanstat.vercel.app)
+Detecting risk of missing the delivery promise at checkout and exploring customer experience trade-offs.
 
-![Executive summary](docs/img/01-executive-summary.png)
+| Dataset / evidence | Scale or validation | Headline result |
+| :--- | :--- | :--- |
+| ~100K historical orders | 0.600 AUC initial model on test | 0.760 AUC post-test blend |
+
+**Decision takeaway:** A change in promise rules coincided with model failure. The revised blend is exploratory because it was designed after seeing the test results. A prospective holdout is needed.
+
+> Independent public-data case study. Results are historical analyses or offline simulations unless explicitly identified as randomized experimental estimates; no client deployment is claimed.
+
+[![Executive summary — report preview](docs/img/01-executive-summary.png)](docs/img/01-executive-summary.png)
+
+**Explore:** [Key findings](#key-findings) · [Research workflow](#research-workflow) · [Research evidence](#research-evidence) · [Dashboard gallery](#dashboard-gallery) · [Reproduce the report](#reproduce-the-report) · [Engineering checks](#engineering-checks)
 
 ## Decision context
 
@@ -18,14 +28,35 @@ Identify delivery risk at checkout and assess promise-date policies under operat
 
 This is an independent public-data case study, not a deployed client system. See the [architecture and reproducibility guide](docs/architecture.md) and the [model card](ds/model_card.md).
 
-## What the data says
+## Key findings
 
 - GMV rose 137% in Jan-Aug 2018 on order volume, while on-time delivery slipped 4.2 points to 92.3%.
 - Late orders are associated with two fewer review stars: 4.3 when on time, 2.3 when late.
 - 97% of customers buy once; just 0.5% of each monthly cohort returns the next month.
 - The top 10% of sellers generate 67% of GMV: a concentration risk worth managing.
 
-## Pages
+## Semantic model and business intelligence
+
+- Star schema: order and order-line facts at different grains sharing conformed dimensions.
+- Calculation group `Time Comparison` (Current, PY, YoY %) applied to any measure.
+- DAX user-defined functions `PctChange` and `DeltaLabel` for consistent ▲/▼ captions.
+- Cohort retention matrix, Azure map, gradient-shaded bars and conditional formatting.
+
+## Research workflow
+
+A late-delivery risk score at checkout, and a policy to act on it ([ds/README](ds/README.md), [model card](ds/model_card.md)):
+
+- [01 · EDA](ds/notebooks/01_eda.ipynb): reproduces the two-star association with late delivery and shows customers grade against the promise. The late rate swings from 1% to 19% a month. Includes a leakage audit.
+- [02 · Late-delivery model](ds/notebooks/02_late_delivery_model.ipynb): out-of-time validation. The pre-registered model failed during a mid-2018 change in observed promise lengths; the notebook investigates the mechanism. An exploratory post-test scorer reaches AUC 0.76 on those same test months and catches 32% of late orders in the riskiest 10%.
+- [03 · Decision and impact](ds/notebooks/03_decision_and_impact.ipynb): moving promise days from the safest orders to the riskiest reduces the simulated share of orders missing their promise by 11% with no change in the average promise. Includes an A/B test design and a monitoring plan.
+
+## Research evidence
+
+| Drift mechanism | Policy frontier |
+| :---: | :---: |
+| [![Drift mechanism](ds/figures/02-drift-mechanism.png)](ds/figures/02-drift-mechanism.png) | [![Policy frontier](ds/figures/03-policy-frontier.png)](ds/figures/03-policy-frontier.png) |
+
+## Dashboard gallery
 
 | Page | Preview |
 |---|---|
@@ -34,21 +65,6 @@ This is an independent public-data case study, not a deployed client system. See
 | 3. Customers & retention | <img src="docs/img/03-customers-retention.png" width="420"> |
 | 4. Sellers & categories | <img src="docs/img/04-sellers-categories.png" width="420"> |
 | 5. About & method | <img src="docs/img/05-about-method.png" width="420"> |
-
-## Model and DAX
-
-- Star schema: order and order-line facts at different grains sharing conformed dimensions.
-- Calculation group `Time Comparison` (Current, PY, YoY %) applied to any measure.
-- DAX user-defined functions `PctChange` and `DeltaLabel` for consistent ▲/▼ captions.
-- Cohort retention matrix, Azure map, gradient-shaded bars and conditional formatting.
-
-## Data science
-
-A late-delivery risk score at checkout, and a policy to act on it ([ds/README](ds/README.md), [model card](ds/model_card.md)):
-
-- [01 · EDA](ds/notebooks/01_eda.ipynb): reproduces the two-star cost of a late order and shows customers grade against the promise. The late rate swings from 1% to 19% a month. Includes a leakage audit.
-- [02 · Late-delivery model](ds/notebooks/02_late_delivery_model.ipynb): out-of-time validation. The pre-registered model failed when Olist changed its promise rules in mid-2018; the notebook diagnoses why. A drift-robust scorer reaches test AUC 0.76 and catches 32% of late orders in the riskiest 10%.
-- [03 · Decision and impact](ds/notebooks/03_decision_and_impact.ipynb): moving promise days from the safest orders to the riskiest reduces the simulated share of orders missing their promise by 11% with no change in the average promise. Includes an A/B test design and a monitoring plan.
 
 ## Design
 
@@ -63,7 +79,7 @@ A late-delivery risk score at checkout, and a policy to act on it ([ds/README](d
 
 The derived CSVs in `data/` are built by `etl/build_data.py` and keep the source licence above.
 
-## How to run
+## Reproduce the report
 
 1. Open `OlistMarketplace.pbip` in Power BI Desktop (October 2026 or later; PBIR and DAX user-defined functions).
 2. Refresh. The model reads `data/*.csv` straight from this GitHub repo (parameter `DataSource` = GitHub), so no setup or gateway is needed.
@@ -93,7 +109,7 @@ These synthetic-data checks do not regenerate the datasets, execute all research
 - Olist data is anonymised; company names in reviews were replaced by the source.
 - Revenue is GMV (price + freight) as recorded; refunds are not in the data.
 
-## More in this portfolio
+## Related case studies
 
 - [Retail Bank Campaign Strategy](https://github.com/ayman-stat/powerbi-bank-campaign-strategy): Banking / direct marketing
 - [CVM Command Centre: retention, churn and offer experiments](https://github.com/ayman-stat/powerbi-cvm-experiments): CVM / retention / experimentation
