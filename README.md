@@ -1,4 +1,4 @@
-# Olist Marketplace Performance
+# E-commerce Marketplace Intelligence | Delivery Risk & Seller Analytics
 
 [![ci](https://github.com/ayman-stat/powerbi-olist-marketplace/actions/workflows/ci.yml/badge.svg)](https://github.com/ayman-stat/powerbi-olist-marketplace/actions/workflows/ci.yml)
 
@@ -8,10 +8,20 @@ A five-page executive report on 100K real orders from Brazil's largest departmen
 
 ![Executive summary](docs/img/01-executive-summary.png)
 
+## Decision context
+
+Identify delivery risk at checkout and assess promise-date policies under operational constraints.
+
+**Evidence boundary:** Review-score differences are observational associations. Promise-padding results are offline policy simulations, not realized delivery improvements; padding changes the promise rather than necessarily speeding delivery.
+
+**Release gate:** Monitor promise policy drift, delivery speed, customer conversion and customer experience; test policy changes prospectively before rollout.
+
+This is an independent public-data case study, not a deployed client system. See the [architecture and reproducibility guide](docs/architecture.md) and the [model card](ds/model_card.md).
+
 ## What the data says
 
 - GMV rose 137% in Jan-Aug 2018 on order volume, while on-time delivery slipped 4.2 points to 92.3%.
-- A late order costs two review stars: 4.3 when on time, 2.3 when late.
+- Late orders are associated with two fewer review stars: 4.3 when on time, 2.3 when late.
 - 97% of customers buy once; just 0.5% of each monthly cohort returns the next month.
 - The top 10% of sellers generate 67% of GMV: a concentration risk worth managing.
 
@@ -38,7 +48,7 @@ A late-delivery risk score at checkout, and a policy to act on it ([ds/README](d
 
 - [01 · EDA](ds/notebooks/01_eda.ipynb): reproduces the two-star cost of a late order and shows customers grade against the promise. The late rate swings from 1% to 19% a month. Includes a leakage audit.
 - [02 · Late-delivery model](ds/notebooks/02_late_delivery_model.ipynb): out-of-time validation. The pre-registered model failed when Olist changed its promise rules in mid-2018; the notebook diagnoses why. A drift-robust scorer reaches test AUC 0.76 and catches 32% of late orders in the riskiest 10%.
-- [03 · Decision and impact](ds/notebooks/03_decision_and_impact.ipynb): moving promise days from the safest orders to the riskiest cuts late orders by 11% with no change in the average promise. Includes an A/B test design and a monitoring plan.
+- [03 · Decision and impact](ds/notebooks/03_decision_and_impact.ipynb): moving promise days from the safest orders to the riskiest reduces the simulated share of orders missing their promise by 11% with no change in the average promise. Includes an A/B test design and a monitoring plan.
 
 ## Design
 
@@ -67,6 +77,16 @@ python build/report.py        # writes the PBIR report
 ```
 
 The report and model are generated from code (`build/`, using a shared design toolkit), so every visual, measure and page is reviewable in a diff.
+
+## Engineering checks
+
+```bash
+python -m pip install -r requirements-ci.txt
+ruff check ds tests
+pytest -q
+```
+
+These synthetic-data checks do not regenerate the datasets, execute all research notebooks, or validate the Power BI report in Desktop. For the full data-science workflow, follow [ds/README.md](ds/README.md).
 
 ## Limitations
 
