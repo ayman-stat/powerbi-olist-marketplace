@@ -2,17 +2,17 @@
 
 **Delivery risk, model drift and promise-date policies** · E-commerce / Marketplace
 
-[![ci](https://github.com/ayman-stat/powerbi-olist-marketplace/actions/workflows/ci.yml/badge.svg)](https://github.com/ayman-stat/powerbi-olist-marketplace/actions/workflows/ci.yml) · [Research notebooks](ds/README.md) · [Model card](ds/model_card.md) · [Architecture](docs/architecture.md) · [Portfolio](https://github.com/ayman-stat)
+[![ci](https://github.com/ayman-stat/powerbi-olist-marketplace/actions/workflows/ci.yml/badge.svg)](https://github.com/ayman-stat/powerbi-olist-marketplace/actions/workflows/ci.yml) · [Research notebooks](ds/README.md) · [Model card](ds/model_card.md) · [Architecture](docs/architecture.md) · [Portfolio](https://mohamedaymanstat.vercel.app) · [CV](https://mohamedaymanstat.vercel.app/resume.pdf)
 
-Detecting risk of missing the delivery promise at checkout and exploring customer experience trade-offs.
+**Business question:** Which orders are likely to miss their delivery promise at checkout, and how should promise dates be set?
 
 | Dataset / evidence | Scale or validation | Headline result |
 | :--- | :--- | :--- |
-| ~100K historical orders | 0.600 AUC initial model on test | 0.760 AUC post-test blend |
+| ~100K historical orders | 0.600 AUC pre-registered model on test | 0.760 AUC exploratory post-test blend |
 
-**Decision takeaway:** A change in promise rules coincided with model failure. The revised blend is exploratory because it was designed after seeing the test results. A prospective holdout is needed.
+**Recommendation:** A change in promise rules coincided with model failure. The revised blend is exploratory because it was designed after seeing the test results. A prospective holdout is needed.
 
-> Independent public-data case study. Results are historical analyses or offline simulations unless explicitly identified as randomized experimental estimates; no client deployment is claimed.
+> **Evidence type: public data.** Olist Brazilian E-Commerce Public Dataset (~100K orders, Sep 2016 - Aug 2018). Results are historical analyses or offline simulations unless explicitly identified as randomized experimental estimates. No client or employer data is used, and no deployment is claimed.
 
 [![Executive summary — report preview](docs/img/01-executive-summary.png)](docs/img/01-executive-summary.png)
 
@@ -48,7 +48,7 @@ A late-delivery risk score at checkout, and a policy to act on it ([ds/README](d
 
 - [01 · EDA](ds/notebooks/01_eda.ipynb): reproduces the two-star association with late delivery and shows customers grade against the promise. The late rate swings from 1% to 19% a month. Includes a leakage audit.
 - [02 · Late-delivery model](ds/notebooks/02_late_delivery_model.ipynb): out-of-time validation. The pre-registered model failed during a mid-2018 change in observed promise lengths; the notebook investigates the mechanism. An exploratory post-test scorer reaches AUC 0.76 on those same test months and catches 32% of late orders in the riskiest 10%.
-- [03 · Decision and impact](ds/notebooks/03_decision_and_impact.ipynb): moving promise days from the safest orders to the riskiest reduces the simulated share of orders missing their promise by 11% with no change in the average promise. Includes an A/B test design and a monitoring plan.
+- [03 · Decision and impact](ds/notebooks/03_decision_and_impact.ipynb): two offline policy simulations on historical orders. Adding 3 days to the riskiest 10% avoids 12% of late orders at +0.3 promise-days per order on average; a budget-neutral move (+3 days for the riskiest 10%, -1 day for the safest 30%) cuts late orders by a net 11% (82 avoided, 8 created) with no change in the average promise. Includes an A/B test design and a monitoring plan.
 
 ## Research evidence
 
@@ -118,4 +118,8 @@ These synthetic-data checks do not regenerate the datasets, execute all research
 - [Telecom Churn & Subscriber Value](https://github.com/ayman-stat/powerbi-telecom-churn-value): Telecom / CVM
 
 ---
-Mohamed Ayman, Senior Data Scientist  ·  [Portfolio](https://mohamedaymanstat.vercel.app)  ·  [GitHub](https://github.com/ayman-stat)  ·  [LinkedIn](https://www.linkedin.com/in/mohamed-ghareb/)
+## Work with me
+
+Mohamed Ayman, Senior Data Scientist: customer analytics, experimentation and applied statistics. Open to senior roles (remote, or relocating to KSA, UAE or Qatar), part-time contracts and scoped projects.
+
+[Portfolio](https://mohamedaymanstat.vercel.app) · [CV (PDF)](https://mohamedaymanstat.vercel.app/resume.pdf) · [Freelance services](https://mohamedaymanstat.vercel.app/freelance) · [LinkedIn](https://www.linkedin.com/in/mohamed-ghareb/) · [GitHub](https://github.com/ayman-stat)
